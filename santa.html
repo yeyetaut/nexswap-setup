@@ -2,53 +2,32 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0d2a20">
 <meta name="robots" content="noindex">
-<title>Not Your Santa</title>
-<style>
-  :root { --green: #1f4d3a; --red: #c8372d; --cream: #fbf6ec; --ink: #1d1d1b; --muted: #6b6b66; }
-  * { box-sizing: border-box; }
-  body { margin: 0; font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; background: var(--cream); color: var(--ink); }
-  header { background: var(--green); color: #fff; padding: 28px 20px 22px; text-align: center; }
-  header h1 { margin: 0; font-size: 26px; letter-spacing: .5px; }
-  header p { margin: 6px 0 0; opacity: .85; font-size: 15px; }
-  main { max-width: 480px; margin: 0 auto; padding: 18px 16px 120px; }
-  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .card h2 { margin: 0 0 12px; font-size: 16px; }
-  .n { color: var(--red); font-weight: 700; margin-right: 6px; }
-  label.opt { display: block; border: 1.5px solid #e4dfd3; border-radius: 10px; padding: 12px 14px; margin-top: 8px; font-size: 15px; cursor: pointer; }
-  label.opt input { display: none; }
-  label.opt.on { border-color: var(--green); background: #eaf2ec; font-weight: 600; }
-  input[type=text] { width: 100%; font-size: 18px; padding: 12px 14px; border: 1.5px solid #e4dfd3; border-radius: 10px; }
-  .hint { color: var(--muted); font-size: 13px; margin-top: 6px; }
-  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--cream); padding: 12px 16px 18px; border-top: 1px solid #e4dfd3; }
-  button { display: block; width: 100%; max-width: 480px; margin: 0 auto; font-size: 18px; font-weight: 700; padding: 15px; border: 0; border-radius: 12px; background: var(--red); color: #fff; }
-  button:disabled { background: #cfc8b8; }
-  #status { text-align: center; font-size: 14px; color: var(--muted); margin: 0 auto 8px; max-width: 480px; min-height: 18px; }
-  #status.ok { color: var(--green); font-weight: 700; font-size: 16px; }
-  #status.err { color: var(--red); }
-  .done { text-align: center; padding: 30px 10px; }
-  .done h2 { font-size: 22px; margin: 0 0 8px; }
-</style>
+<title>Register · Not Your Santa · NexSwap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Plus+Jakarta+Sans:wght@400..800&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="app.css">
 </head>
 <body>
-<header>
-  <h1>Not Your Santa</h1>
-  <p id="sub">Answer 8 quick questions and pick your badge name.</p>
-</header>
-<main id="form">
-  <div class="card">
-    <h2>Your badge name</h2>
-    <input id="name" type="text" maxlength="14" autocomplete="given-name" placeholder="e.g. Ye Ye">
-    <div class="hint">Up to 14 letters. This is what your badge shows.</div>
-  </div>
-  <div id="quiz"></div>
-</main>
-<div class="bar">
-  <div id="status"></div>
-  <button id="send" disabled>Send to my badge</button>
+<div class="app-shell" data-look="santa-2026">
+  <header class="topbar">
+    <a href="#" class="brand" onclick="return false">
+      <svg viewBox="0 0 48 24" class="brand__mark" aria-hidden="true" focusable="false">
+        <defs><linearGradient id="brand-g" x1="0" x2="1"><stop offset="0" stop-color="#8b3dff"/><stop offset=".55" stop-color="#ff5ea8"/><stop offset="1" stop-color="#ffc56b"/></linearGradient></defs>
+        <path d="M12 4a8 8 0 1 0 0 16c4.4 0 7.2-3.6 12-8s7.6-8 12-8a8 8 0 1 1 0 16c-4.4 0-7.2-3.6-12-8S16.4 4 12 4z" fill="none" stroke="url(#brand-g)" stroke-width="3.2" stroke-linecap="round"/>
+      </svg>
+      <span>NexSwap</span>
+    </a>
+    <nav class="topbar__nav" aria-label="Main"></nav>
+  </header>
+  <main id="main"></main>
 </div>
 <script>
+const EVENT = "Not Your Santa";
 const QUIZ = [
   ["What's your North Pole job?", ["Checking the list twice", "Wrapping every gift", "Testing the toys", "On a very long break"]],
   ["What are you doing at 2am on Christmas Eve?", ["Still buying gifts", "Watching Home Alone again", "Out for supper", "Fast asleep"]],
@@ -59,73 +38,198 @@ const QUIZ = [
   ["What's your gift for a friend like?", ["Made by hand", "Cash in an envelope", "From 7-Eleven", "Planned since October"]],
   ["What's your part in the Christmas play?", ["The lead role", "Back half of the reindeer", "Running the lights", "Clapping in the front row"]],
 ];
+const CHARACTERS = {
+  reindeer: ["Reindeer", "First to sing, last to leave."],
+  snowman: ["Snowman", "The most relaxed person in the room."],
+  elf: ["Elf", "Runs on iced coffee and to-do lists."],
+  gingerbread: ["Gingerbread", "Cool, charming and a little bit naughty."],
+  nutcracker: ["Nutcracker", "Turns everything into a game."],
+  yeti: ["Yeti", "A big softie who loves a night in."],
+  penguin: ["Penguin", "Always on the way to something fun."],
+  otter: ["Otter", "Gives great gifts and even better hugs."],
+};
+const OFFER_SLOTS = ["elf", "otter", "nutcracker", "snowman", "penguin", "nutcracker", "reindeer", "snowman", "reindeer", "gingerbread", "penguin", "yeti", "snowman", "gingerbread", "penguin", "yeti"];
+const SEEK_SLOTS = ["reindeer", "gingerbread", "yeti", "penguin", "elf", "snowman", "nutcracker", "otter", "otter", "nutcracker", "yeti", "elf", "gingerbread", "reindeer", "elf", "otter"];
+const CONTACTS = ["Your Instagram", "Your Telegram"];
 const SERVICE = "0b2c1a00-6d2e-4c1f-9a3e-4e5853570001";
 const PROFILE = "0b2c1a00-6d2e-4c1f-9a3e-4e5853570002";
 const STATUS = "0b2c1a00-6d2e-4c1f-9a3e-4e5853570003";
 const KEY = "000000";
+const NAME_MAX = 14;
 
 const badgeId = (new URLSearchParams(location.search).get("badge_id") || "").toUpperCase();
-const picks = new Array(QUIZ.length).fill(-1);
-const $ = id => document.getElementById(id);
+const DETAILS = QUIZ.length;
+const LAST = DETAILS + 1;
+const state = { step: 0, answers: new Array(QUIZ.length).fill(null), name: "", autoShow: false, contacts: ["", ""], error: null, busy: false };
+const main = document.getElementById("main");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const icon = d => `<svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="${d}"/></svg>`;
+const TICK = icon("M4 10.5l4 4 8-9");
+const BACK = icon("M12 4l-6 6 6 6");
 
-QUIZ.forEach(([q, answers], qi) => {
-  const card = document.createElement("div");
-  card.className = "card";
-  card.innerHTML = `<h2><span class="n">${qi + 1}</span>${q}</h2>`;
-  answers.forEach((a, ai) => {
-    const l = document.createElement("label");
-    l.className = "opt";
-    l.textContent = a;
-    l.onclick = () => {
-      picks[qi] = ai;
-      card.querySelectorAll(".opt").forEach((o, i) => o.classList.toggle("on", i === ai));
-      check();
-    };
-    card.appendChild(l);
-  });
-  $("quiz").appendChild(card);
-});
-
-function cleanName() {
-  return $("name").value.replace(/[^\x20-\x7E]/g, "").replace(/\|/g, "").trim().slice(0, 14);
-}
-function check() {
-  $("send").disabled = !(cleanName().length && picks.every(p => p >= 0));
-}
-$("name").oninput = check;
-
-function payload() {
+function masks() {
   let offer = 0, seek = 0;
-  picks.forEach((a, q) => { if (q < 4) offer |= 1 << (q * 4 + a); else seek |= 1 << ((q - 4) * 4 + a); });
-  const hex = v => v.toString(16).toUpperCase().padStart(5, "0");
-  return `k=${KEY}|v3|${cleanName()}|${hex(offer)}|${hex(seek)}`;
+  state.answers.forEach((a, q) => { if (a === null) return; if (q < 4) offer |= 1 << (q * 4 + a); else seek |= 1 << ((q - 4) * 4 + a); });
+  return { offer, seek };
 }
-function say(text, cls) { $("status").textContent = text; $("status").className = cls || ""; }
+function character() {
+  const { offer, seek } = masks();
+  const counts = new Map();
+  const add = (id, slot) => { const e = counts.get(id); if (e) { e.count++; e.last = slot; } else counts.set(id, { count: 1, last: slot }); };
+  OFFER_SLOTS.forEach((id, i) => { if (offer & (1 << i)) add(id, i); });
+  SEEK_SLOTS.forEach((id, i) => { if (seek & (1 << i)) add(id, 16 + i); });
+  let best = null, bc = 0, bl = -1;
+  for (const [id, e] of counts) if (e.count > bc || (e.count === bc && e.last > bl)) { best = id; bc = e.count; bl = e.last; }
+  return best;
+}
+function cleanName() { return state.name.replace(/[^\x20-\x7E]/g, "").replace(/\|/g, "").trim().slice(0, NAME_MAX); }
 
-$("send").onclick = async () => {
-  if (!navigator.bluetooth) { say("This phone's browser can't use Bluetooth. Open this page in Chrome on Android.", "err"); return; }
+function field(id, label, value, opts) {
+  const o = opts || {};
+  return `<div class="field">
+    <span class="label"><label for="${id}">${esc(label)}</label>${o.required ? '<span class="label__req" aria-hidden="true">*</span>' : ""}</span>
+    <input id="${id}" class="input${o.error ? " input--invalid" : ""}" type="text" value="${esc(value)}" ${o.max ? `maxlength="${o.max}"` : ""} ${o.placeholder ? `placeholder="${esc(o.placeholder)}"` : ""} autocomplete="${o.auto || "off"}" ${o.required ? "required" : ""}>
+    ${o.hint ? `<p class="hint">${esc(o.hint)}</p>` : ""}
+    ${o.error ? `<p class="field__error">${esc(o.error)}</p>` : ""}
+  </div>`;
+}
+
+function render() {
+  const s = state.step;
+  const onQuiz = s < DETAILS;
+  let title = "Register", lede = "Matches see the answers you share. Other guests get riddles about you.";
+  if (onQuiz) { title = QUIZ[s][0]; lede = s === 0 ? `${QUIZ.length} quick questions. Same answers make a closer match.` : null; }
+  else if (s > DETAILS) { title = "How can matches reach you?"; lede = "Only people you match with can see this, and only if you share your profile."; }
+
+  const lights = Array.from({ length: LAST + 1 }, (_, i) => `<span class="signup-progress__part${i <= s ? " signup-progress__part--on" : ""}"></span>`).join("");
+  let body = "";
+  if (onQuiz) {
+    body = `<div class="quiz-options" role="group" aria-label="${esc(QUIZ[s][0])}">` + QUIZ[s][1].map((a, i) =>
+      `<button type="button" class="quiz-option${state.answers[s] === i ? " quiz-option--on" : ""}" aria-pressed="${state.answers[s] === i}" data-answer="${i}"><span>${esc(a)}</span>${state.answers[s] === i ? TICK : ""}</button>`).join("") + `</div>`;
+  } else if (s === DETAILS) {
+    body = `<section class="reg-section" aria-labelledby="reg-you">
+        <h2 id="reg-you" class="reg-section__title">You</h2>
+        ${field("name", "Name on your badge", state.name, { required: true, max: NAME_MAX, auto: "nickname", hint: "Shown on your badge and to your matches.", error: state.nameError })}
+      </section>
+      <section class="reg-section" aria-labelledby="reg-profile">
+        <div class="stack stack--hair">
+          <h2 id="reg-profile" class="reg-section__title">Your profile</h2>
+          <p class="muted small">Only people you match with can see it, and only if you share it.</p>
+        </div>
+        <div class="stack stack--tight">
+          <label class="chk${state.autoShow ? " chk--on" : ""}" for="autoshow"><input id="autoshow" type="checkbox" ${state.autoShow ? "checked" : ""}><span>Share my profile automatically when we match</span></label>
+          <p class="hint">Leave this off to decide match by match.</p>
+        </div>
+      </section>`;
+  } else {
+    body = `<div class="stack">` + CONTACTS.map((label, i) => field("contact" + i, label, state.contacts[i], { placeholder: "username", hint: "Optional", max: 200 })).join("") + `</div>`;
+  }
+
+  main.innerHTML = `<div class="page">
+    <a href="#" class="back-link" onclick="return false">‹ ${EVENT}</a>
+    <form class="stack stack--loose reg-form" novalidate>
+      <div class="signup-head" tabindex="-1">
+        <div class="signup-progress">
+          ${s > 0 ? `<button type="button" class="btn btn--ghost btn--sm signup-progress__back" aria-label="Back" id="back" ${state.busy ? "disabled" : ""}>${BACK}</button>` : ""}
+          <div class="signup-progress__track" role="progressbar" aria-label="Registration" aria-valuemin="1" aria-valuemax="${LAST + 1}" aria-valuenow="${s + 1}">${lights}</div>
+        </div>
+        <header class="page__head">
+          <div class="row row--wrap row--between"><h1 class="title">${esc(title)}</h1></div>
+          ${lede ? `<div class="lede">${esc(lede)}</div>` : ""}
+        </header>
+      </div>
+      ${state.error ? `<div class="banner banner--err" role="alert"><div class="stack stack--tight banner__content"><div>${esc(state.error)}</div></div></div>` : ""}
+      ${body}
+      ${onQuiz ? "" : `<div class="sticky-actions"><button type="submit" class="btn btn--primary" ${state.busy ? "disabled" : ""}>${state.busy ? "Registering…" : s < LAST ? "Next" : "Register"}</button></div>`}
+    </form>
+  </div>`;
+
+  main.querySelectorAll("[data-answer]").forEach(b => b.onclick = () => {
+    state.answers[s] = Number(b.dataset.answer);
+    render();
+    setTimeout(() => go(s + 1), 180);
+  });
+  const back = document.getElementById("back");
+  if (back) back.onclick = () => history.back();
+  const name = document.getElementById("name");
+  if (name) name.oninput = () => { state.name = name.value; };
+  const auto = document.getElementById("autoshow");
+  if (auto) auto.onchange = () => { state.autoShow = auto.checked; render(); };
+  CONTACTS.forEach((_, i) => { const c = document.getElementById("contact" + i); if (c) c.oninput = () => { state.contacts[i] = c.value; }; });
+  main.querySelector("form").onsubmit = e => { e.preventDefault(); submit(); };
+}
+
+function go(step) {
+  state.error = null;
+  state.step = step;
+  history.pushState({ step }, "", location.href);
+  render();
+  window.scrollTo(0, 0);
+}
+window.onpopstate = e => { state.step = e.state && typeof e.state.step === "number" ? e.state.step : 0; state.error = null; render(); };
+history.replaceState({ step: 0 }, "", location.href);
+
+async function submit() {
+  if (state.step === DETAILS) {
+    state.nameError = cleanName().length ? null : "Pick the name your badge will show.";
+    if (state.nameError) { state.error = "Check the highlighted answers."; render(); return; }
+    go(state.step + 1);
+    return;
+  }
+  await sendToBadge();
+}
+
+async function sendToBadge() {
+  if (!navigator.bluetooth) { state.error = "This browser can't reach your badge. Open this page in Chrome on Android."; render(); return; }
+  const { offer, seek } = masks();
+  const hex = v => v.toString(16).toUpperCase().padStart(5, "0");
+  const payload = `k=${KEY}|v3|${cleanName()}|${hex(offer)}|${hex(seek)}`;
   const filters = /^[0-9A-F]{8}$/.test(badgeId) ? [{ name: "NX-" + badgeId.slice(4) }] : [{ namePrefix: "NX-" }];
   let server;
+  state.busy = true; state.error = null; render();
   try {
-    say("Pick your badge…");
     const device = await navigator.bluetooth.requestDevice({ filters, optionalServices: [SERVICE] });
-    say("Connecting to your badge…");
     server = await device.gatt.connect();
     const service = await server.getPrimaryService(SERVICE);
-    const profile = await service.getCharacteristic(PROFILE);
-    say("Sending…");
-    await profile.writeValueWithResponse(new TextEncoder().encode(payload()));
+    await (await service.getCharacteristic(PROFILE)).writeValueWithResponse(new TextEncoder().encode(payload));
     const status = new TextDecoder().decode(await (await service.getCharacteristic(STATUS)).readValue()).split("|")[0];
-    if (status !== "ok") throw new Error("The badge said " + status);
-    $("form").innerHTML = `<div class="done"><h2>You're on your badge, ${cleanName()}!</h2><p>Look at your badge. Someone in the room is your Santa. Go find them.</p></div>`;
-    $("send").style.display = "none";
-    say("Sent", "ok");
+    if (status !== "ok") throw new Error(status);
+    reveal();
   } catch (e) {
-    say(e.name === "NotFoundError" ? "No badge picked. Try again next to your badge." : "Didn't work: " + e.message + ". Try again.", "err");
+    state.busy = false;
+    state.error = e.name === "NotFoundError" ? "Pick your badge from the list to register." : "Your badge didn't take it (" + e.message + "). Hold your phone next to the badge and try again.";
+    render();
   } finally {
     if (server && server.connected) server.disconnect();
   }
-};
+}
+
+function reveal() {
+  const c = CHARACTERS[character()] || CHARACTERS.otter;
+  const id = character() || "otter";
+  main.innerHTML = `<section class="look-reveal" aria-label="Your badge character">
+    <div class="look-reveal__stage">
+      <picture class="look-reveal__bg" aria-hidden="true">
+        <source media="(min-width: 640px)" srcset="santa-2026/reveal-bg-wide.webp">
+        <img class="look-reveal__bg-img" src="santa-2026/reveal-bg.webp" alt="">
+      </picture>
+      <div class="look-reveal__copy">
+        <h1 tabindex="-1" class="look-reveal__title">You’re the<br>${c[0].toLowerCase()}</h1>
+        <p class="look-reveal__blurb">${esc(c[1])}</p>
+        <p class="look-reveal__sub">It’s on your badge too.</p>
+      </div>
+      <img class="look-reveal__hero" src="santa-2026/${id}.webp" alt="Knitted ${c[0]}">
+      <div class="look-reveal__actions">
+        <button type="button" class="btn btn--primary btn--block" id="again">Continue</button>
+      </div>
+    </div>
+  </section>`;
+  document.getElementById("again").onclick = () => {
+    main.innerHTML = `<div class="page"><header class="page__head"><p class="eyebrow">${EVENT}</p><div class="row row--wrap row--between"><h1 class="title">You’re registered</h1></div><div class="lede">Look at your badge. Someone in the room is your Santa. Go find them.</div></header></div>`;
+  };
+}
+
+render();
 </script>
 </body>
 </html>
