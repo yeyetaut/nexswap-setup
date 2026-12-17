@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Not Your Santa</title>
+<style>
+  :root { --green: #1f4d3a; --red: #c8372d; --cream: #fbf6ec; --ink: #1d1d1b; --muted: #6b6b66; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, system-ui, "Segoe UI", Roboto, sans-serif; background: var(--cream); color: var(--ink); }
+  header { background: var(--green); color: #fff; padding: 28px 20px 22px; text-align: center; }
+  header h1 { margin: 0; font-size: 26px; letter-spacing: .5px; }
+  header p { margin: 6px 0 0; opacity: .85; font-size: 15px; }
+  main { max-width: 480px; margin: 0 auto; padding: 18px 16px 120px; }
+  .card { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .card h2 { margin: 0 0 12px; font-size: 16px; }
+  .n { color: var(--red); font-weight: 700; margin-right: 6px; }
+  label.opt { display: block; border: 1.5px solid #e4dfd3; border-radius: 10px; padding: 12px 14px; margin-top: 8px; font-size: 15px; cursor: pointer; }
+  label.opt input { display: none; }
+  label.opt.on { border-color: var(--green); background: #eaf2ec; font-weight: 600; }
+  input[type=text] { width: 100%; font-size: 18px; padding: 12px 14px; border: 1.5px solid #e4dfd3; border-radius: 10px; }
+  .hint { color: var(--muted); font-size: 13px; margin-top: 6px; }
+  .bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--cream); padding: 12px 16px 18px; border-top: 1px solid #e4dfd3; }
+  button { display: block; width: 100%; max-width: 480px; margin: 0 auto; font-size: 18px; font-weight: 700; padding: 15px; border: 0; border-radius: 12px; background: var(--red); color: #fff; }
+  button:disabled { background: #cfc8b8; }
+  #status { text-align: center; font-size: 14px; color: var(--muted); margin: 0 auto 8px; max-width: 480px; min-height: 18px; }
+  #status.ok { color: var(--green); font-weight: 700; font-size: 16px; }
+  #status.err { color: var(--red); }
+  .done { text-align: center; padding: 30px 10px; }
+  .done h2 { font-size: 22px; margin: 0 0 8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Not Your Santa</h1>
+  <p id="sub">Answer 8 quick questions and pick your badge name.</p>
+</header>
+<main id="form">
+  <div class="card">
+    <h2>Your badge name</h2>
+    <input id="name" type="text" maxlength="14" autocomplete="given-name" placeholder="e.g. Ye Ye">
+    <div class="hint">Up to 14 letters. This is what your badge shows.</div>
+  </div>
+  <div id="quiz"></div>
+</main>
+<div class="bar">
+  <div id="status"></div>
+  <button id="send" disabled>Send to my badge</button>
+</div>
+<script>
+const QUIZ = [
+  ["What's your North Pole job?", ["Checking the list twice", "Wrapping every gift", "Testing the toys", "On a very long break"]],
+  ["What are you doing at 2am on Christmas Eve?", ["Still buying gifts", "Watching Home Alone again", "Out for supper", "Fast asleep"]],
+  ["What would you borrow from Santa?", ["Flying sleigh", "Naughty list", "Bottomless sack", "One workday a year"]],
+  ["What's your dream Christmas?", ["Snowy cabin", "Hot beach", "Shopping in Tokyo", "Home in pyjamas"]],
+  ["What's your role at a Christmas party?", ["Singing Mariah Carey", "Guarding the log cake", "In one deep chat", "Taking the photos"]],
+  ["What's top of your wish list?", ["Straight As", "A long nap", "Concert tickets", "A puppy"]],
+  ["What's your gift for a friend like?", ["Made by hand", "Cash in an envelope", "From 7-Eleven", "Planned since October"]],
+  ["What's your part in the Christmas play?", ["The lead role", "Back half of the reindeer", "Running the lights", "Clapping in the front row"]],
+];
+const SERVICE = "0b2c1a00-6d2e-4c1f-9a3e-4e5853570001";
+const PROFILE = "0b2c1a00-6d2e-4c1f-9a3e-4e5853570002";
+const STATUS = "0b2c1a00-6d2e-4c1f-9a3e-4e5853570003";
+const KEY = "000000";
+
+const badgeId = (new URLSearchParams(location.search).get("badge_id") || "").toUpperCase();
+const picks = new Array(QUIZ.length).fill(-1);
+const $ = id => document.getElementById(id);
+
+QUIZ.forEach(([q, answers], qi) => {
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `<h2><span class="n">${qi + 1}</span>${q}</h2>`;
+  answers.forEach((a, ai) => {
+    const l = document.createElement("label");
+    l.className = "opt";
+    l.textContent = a;
+    l.onclick = () => {
+      picks[qi] = ai;
+      card.querySelectorAll(".opt").forEach((o, i) => o.classList.toggle("on", i === ai));
+      check();
+    };
+    card.appendChild(l);
+  });
+  $("quiz").appendChild(card);
+});
+
+function cleanName() {
+  return $("name").value.replace(/[^\x20-\x7E]/g, "").replace(/\|/g, "").trim().slice(0, 14);
+}
+function check() {
+  $("send").disabled = !(cleanName().length && picks.every(p => p >= 0));
+}
+$("name").oninput = check;
+
+function payload() {
+  let offer = 0, seek = 0;
+  picks.forEach((a, q) => { if (q < 4) offer |= 1 << (q * 4 + a); else seek |= 1 << ((q - 4) * 4 + a); });
+  const hex = v => v.toString(16).toUpperCase().padStart(5, "0");
+  return `k=${KEY}|v3|${cleanName()}|${hex(offer)}|${hex(seek)}`;
+}
+function say(text, cls) { $("status").textContent = text; $("status").className = cls || ""; }
+
+$("send").onclick = async () => {
+  if (!navigator.bluetooth) { say("This phone's browser can't use Bluetooth. Open this page in Chrome on Android.", "err"); return; }
+  const filters = /^[0-9A-F]{8}$/.test(badgeId) ? [{ name: "NX-" + badgeId.slice(4) }] : [{ namePrefix: "NX-" }];
+  let server;
+  try {
+    say("Pick your badge…");
+    const device = await navigator.bluetooth.requestDevice({ filters, optionalServices: [SERVICE] });
+    say("Connecting to your badge…");
+    server = await device.gatt.connect();
+    const service = await server.getPrimaryService(SERVICE);
+    const profile = await service.getCharacteristic(PROFILE);
+    say("Sending…");
+    await profile.writeValueWithResponse(new TextEncoder().encode(payload()));
+    const status = new TextDecoder().decode(await (await service.getCharacteristic(STATUS)).readValue()).split("|")[0];
+    if (status !== "ok") throw new Error("The badge said " + status);
+    $("form").innerHTML = `<div class="done"><h2>You're on your badge, ${cleanName()}!</h2><p>Look at your badge. Someone in the room is your Santa. Go find them.</p></div>`;
+    $("send").style.display = "none";
+    say("Sent", "ok");
+  } catch (e) {
+    say(e.name === "NotFoundError" ? "No badge picked. Try again next to your badge." : "Didn't work: " + e.message + ". Try again.", "err");
+  } finally {
+    if (server && server.connected) server.disconnect();
+  }
+};
+</script>
+</body>
+</html>
